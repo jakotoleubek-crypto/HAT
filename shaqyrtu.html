@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Жұлдызға хат</title>
+<meta name="claude:search" content="An animated winter greeting card page in Kazakh. Snow falls over a night sky while an envelope drops from the top; tapping its gold seal opens a glowing invitation letter with sparkles and hearts.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#0b1740;--sky2:#3a2463;--ink:#fff4e6;--gold:#ffd77a;--paper:#fffaf2;--wine:#7d0f2c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(var(--sky),var(--sky2)) fixed;color:var(--ink);font-family:Lora,Georgia,serif;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden;min-height:580px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+.moon{position:fixed;top:6%;right:10%;width:56px;height:56px;border-radius:50%;box-shadow:-16px 12px 0 0 var(--gold);filter:drop-shadow(0 0 14px #ffd77a99)}
+h1{font:700 2.5rem Caveat,cursive;margin:0 12px 10px;text-shadow:0 0 18px #ffb3c7;animation:glow 2.5s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 30px var(--gold)}}
+.stage{position:relative;width:min(88vw,360px);height:460px}
+.env{position:absolute;left:0;bottom:30px;width:100%;height:230px;animation:drop 2s cubic-bezier(.3,1.35,.5,1) both,float 3.5s 2s ease-in-out infinite}
+@keyframes drop{from{transform:translateY(-110vh) rotate(-25deg) scale(.5)}to{transform:none}}
+@keyframes float{50%{transform:translateY(-10px) rotate(1.5deg)}}
+.back,.front,.flap{position:absolute;inset:0;border-radius:10px}
+.back{background:#4d0819;box-shadow:0 18px 40px #0007,0 0 40px #ff6f9155}
+.front{background:linear-gradient(160deg,#a81b3c,var(--wine));clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3}
+.flap{background:linear-gradient(#c4294d,#94152f);clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .8s,z-index 0s .4s;z-index:4}
+.card{position:absolute;left:4%;width:92%;bottom:8px;height:210px;background:var(--paper);color:var(--wine);border-radius:12px;z-index:2;display:flex;flex-direction:column;justify-content:center;padding:0 20px;box-sizing:border-box;border:2px solid var(--gold);outline:6px solid var(--paper);visibility:hidden;transition:transform 1.1s .7s cubic-bezier(.3,1.3,.5,1),height 1.1s .7s,visibility 0s .6s}
+.card h2{font:700 3rem Caveat,cursive;margin:0 0 6px}
+.card p{font-size:1.15rem;line-height:1.7;margin:0;min-height:5.1em}
+.card div{color:#b8860b;letter-spacing:8px}
+.seal{position:absolute;left:50%;top:60%;width:88px;height:88px;margin:-44px;border-radius:50%;border:5px double #7a5612;background:radial-gradient(circle at 35% 30%,#fff0b8,#c4942c);color:#4f3504;font:700 2rem Caveat,cursive;cursor:pointer;z-index:5;animation:pulse 1.3s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ffd77acc}100%{box-shadow:0 0 0 24px #ffd77a00}}
+.open{animation:none}
+.open .flap{transform:rotateX(180deg);z-index:1}
+.open .card{visibility:visible;transform:translateY(-200px);height:250px}
+.open .seal{display:none}
+@media (prefers-reduced-motion:reduce){.env,.seal,h1{animation:none}}
+</style>
+</head>
+<body>
+<div class="moon"></div>
+<canvas id="c"></canvas>
+<h1>✨ Жұлдыз, саған хат келді! ✨</h1>
+<div class="stage">
+  <div class="env" id="env">
+    <div class="back"></div>
+    <div class="card">
+      <h2>Шақырту</h2>
+      <p id="text" aria-live="polite"></p>
+      <div>❄ ♥ ❄</div>
+    </div>
+    <div class="front"></div>
+    <div class="flap"></div>
+    <button class="seal" id="btn">Бас</button>
+  </div>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let W,H,bits=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+size();addEventListener('resize',size);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const snow=Array.from({length:110},()=>({x:rnd(0,W),y:rnd(0,H),s:rnd(7,22),v:rnd(.5,1.8),p:rnd(0,7)}));
+function frame(){
+  x.clearRect(0,0,W,H);
+  for(const f of snow){
+    f.y+=f.v;f.p+=.02;f.x+=Math.sin(f.p)*.6;
+    if(f.y>H+20){f.y=-20;f.x=rnd(0,W)}
+    x.globalAlpha=f.s/24;x.fillStyle='#fff';x.font=f.s+'px serif';
+    x.fillText(f.s>14?'❄':'•',f.x,f.y);
+  }
+  bits=bits.filter(b=>b.life>0);
+  for(const b of bits){
+    b.x+=b.dx;b.y+=b.dy;b.dy+=.07;b.life-=.008;
+    x.globalAlpha=Math.max(b.life,0);x.fillStyle=b.col;x.font=b.s+'px serif';
+    x.fillText(b.ch,b.x,b.y);
+  }
+  requestAnimationFrame(frame);
+}
+frame();
+function burst(px,py,n){
+  for(let i=0;i<n;i++)bits.push({x:px,y:py,dx:rnd(-5,5),dy:rnd(-7,2),life:1,s:rnd(14,30),
+    ch:['♥','✦','★','❄'][i%4],col:['#ff5c85','#ffd77a','#fff1a8','#bfe6ff'][i%4]});
+}
+document.getElementById('btn').onclick=()=>{
+  document.getElementById('env').classList.add('open');
+  burst(W/2,H*.6,90);
+  const msg='Сізді 23.12.2026 сағат 22:30-да Pablo ресторанына шақырамын';
+  const t=document.getElementById('text');
+  let i=0;
+  setTimeout(function type(){
+    t.textContent=msg.slice(0,++i);
+    if(i<msg.length)setTimeout(type,55);
+    else for(let k=0;k<4;k++)setTimeout(()=>burst(rnd(W*.15,W*.85),rnd(H*.15,H*.5),40),k*600);
+  },1700);
+};
+</script>
+</body>
+</html>
